@@ -118,6 +118,27 @@ button:focus-visible{outline:3px solid var(--r3);outline-offset:2px}
 .progress i.on{background:var(--accent)}
 .progress i.now{background:var(--r3)}
 /* host bar */
+/* After Dark: night-club palette, same in light and dark system themes */
+:root[data-mode="afterdark"]{
+  --bg:#140C1F; --surface:#22142F; --sunk:#2E1C3D; --ink:#F7E9F2; --muted:#BFA6C9; --line:#05020A;
+  --accent:#FF3D8B; --accent-ink:#140C1F; --good:#5FE0C0; --good-bg:#123A35; --warn-bg:#4A1530;
+  --r1:#FF3D8B; --r2:#FF7A59; --r3:#FFC857; --r4:#5FE0C0; --r5:#9B8CFF; --shadow:3px 3px 0 #05020A; color-scheme:dark;
+}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.seg button{flex:1;border:0;background:transparent;padding:10px 8px;font-weight:700;font-size:.92rem;min-width:0}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--r3);color:var(--badge-ink)}
+.seg button:disabled{cursor:default}
+.setting{display:flex;flex-direction:column;gap:6px}
+.setting .hint{font-size:.84rem;color:var(--muted)}
+.situation{border:2px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--r4);color:var(--badge-ink);display:flex;flex-direction:column;gap:2px}
+.situation .eyebrow{color:var(--badge-ink);opacity:.8}
+.situation p:last-child{font-family:var(--display);font-weight:600;font-size:1.1rem;line-height:1.25}
+.pill18{display:inline-block;font-size:.72rem;font-weight:800;border:2px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--accent);color:var(--accent-ink);vertical-align:middle;margin-left:6px}
+#toasts{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:0;right:0;z-index:20;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.toast{background:var(--ink);color:var(--bg);border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.92rem;box-shadow:var(--shadow);max-width:100%;animation:tin .25s ease-out}
+.toast.me{background:var(--accent);color:var(--accent-ink)}
+@keyframes tin{from{transform:translateY(-12px);opacity:0}to{transform:none;opacity:1}}
 .hostbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:2px solid var(--line);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .hostbar .inner{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .hostbar .lbl{font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -131,6 +152,7 @@ footer.foot{display:flex;flex-direction:column;gap:8px;align-items:flex-start;pa
 </head>
 <body>
 <div id="app"></div>
+<div id="toasts" aria-live="polite"></div>
 
 <script>
 /* ==== PASTE YOUR FIREBASE WEB APP CONFIG HERE ==== */
@@ -147,7 +169,78 @@ var FIREBASE_CONFIG = {
 (function(){
 "use strict";
 var N = 5, MAX = 10;
-var EXAMPLES = ["chocolate", "Tuesday afternoon on a rainy day", "karaoke", "the first sip of coffee", "folding laundry"];
+/* ---------- content packs ---------- */
+var PACKS = {
+  classic: {
+    examples: ["chocolate", "Tuesday afternoon on a rainy day", "karaoke", "the first sip of coffee", "folding laundry"],
+    things: [
+      "chocolate", "Tuesday afternoon on a rainy day", "karaoke", "the first sip of coffee", "folding laundry",
+      "a road trip with no plan", "pineapple on pizza", "Monday mornings", "a surprise party thrown for you", "camping in a tent",
+      "the smell of fresh rain", "group chats", "cold showers", "a long voice note", "a bonfire on the beach",
+      "breakfast for dinner", "board game night", "a three-hour movie", "sleeping in until noon", "cleaning out the fridge",
+      "a petting zoo", "airport security lines", "fresh bed sheets", "a crowded water park", "baby animals",
+      "spicy food", "a thunderstorm at night", "a dentist appointment", "a theme park roller coaster", "line dancing",
+      "a perfectly ripe avocado", "an escape room", "tax season", "a hot tub", "a garage sale",
+      "reality TV", "a scary movie marathon", "the last slice of pizza", "a dinner party with strangers", "assembling flat-pack furniture",
+      "a sunrise hike", "wearing a costume", "a group selfie", "a 5K fun run", "Sunday brunch",
+      "an all-you-can-eat buffet", "a silent retreat", "fireworks", "doing your taxes early", "a snow day",
+      "a spa day", "a long phone call", "a cruise ship", "a perfectly made bed", "a family reunion",
+      "street tacos at midnight", "a museum on a Sunday", "a scratch-off lottery ticket", "self-checkout", "a house with a pool",
+      "sitting in traffic", "a puppy licking your face", "a mosquito bite", "the smell of gasoline", "bubble wrap",
+      "a candlelit dinner", "being sung happy birthday", "a stand-up comedy show", "mint chocolate chip", "flip-flops",
+      "a power outage", "a pillow fort", "the dentist's waiting room music", "a cat ignoring you", "a farmers market",
+      "learning to ice skate", "a really good nap", "a long-distance flight", "a baby crying on a plane", "a group project",
+      "a tropical rainstorm", "hearing your own voice recorded", "a cold pool on a hot day", "a perfectly toasted marshmallow", "a magic show",
+      "the first day of school", "a hammock", "a yard sale find", "a backyard barbecue", "an open mic night",
+      "a winning streak at dominoes", "fresh mango", "the beep of a microwave", "socks with sandals", "a library",
+      "a bounce house", "a roof with a view", "a cooking class", "a drive-in movie", "playing in the rain"
+    ],
+    situations: [
+      "You're stranded on a desert island.", "It's your last day on Earth.", "You're trying to impress your boss.",
+      "You just won the lottery.", "You're stuck in an elevator for six hours.", "It's your 90th birthday.",
+      "You're a contestant on a cooking show.", "You're on vacation with your in-laws.", "You're snowed in for a week.",
+      "You're running for mayor.", "You're babysitting five toddlers.", "Your flight just got canceled.",
+      "You're the main character in a romantic comedy.", "You're on a space station for a year.", "You're planning your dream wedding.",
+      "You're a pirate captain.", "You're hosting a party for your grandparents.", "You're on a reality show with cameras everywhere.",
+      "You've had the worst day of your life.", "You're a kid again for one day.", "It's 100 degrees and the AC is broken.",
+      "You're on a first day at a new job.", "You only have $5 left until payday.", "You're a famous rock star on tour.",
+      "You're hiding from a zombie apocalypse.", "You're writing your memoir.", "You can't use your phone for a month.",
+      "You're in charge of a summer camp.", "You're about to run a marathon.", "You're stuck at the airport overnight."
+    ]
+  },
+  afterdark: {
+    examples: ["skinny dipping", "tequila shots", "a walk of shame", "drunk texting your ex", "strip poker"],
+    things: [
+      "skinny dipping", "tequila shots", "a walk of shame", "drunk texting your ex", "strip poker",
+      "a hickey", "a one-night stand", "body shots", "a lap dance", "handcuffs",
+      "a dating app match who looks nothing like their photos", "makeup sex", "a hangover breakfast", "a hot tub at 3am", "spin the bottle",
+      "a bachelorette party", "sexting", "a booty call", "a dirty joke at a funeral", "a nude beach",
+      "a sugar daddy", "a threesome invitation", "a sex tape leak", "a stripper pole in the living room", "a kiss at midnight",
+      "a bad first kiss", "a wedding hookup", "edible underwear", "a mile-high club flight", "a crush on your friend's sibling",
+      "getting caught making out", "a costume party in lingerie", "a pole dancing class", "beer pong", "a truth or dare that went too far",
+      "the morning-after text", "a Vegas weekend", "flirting with the bartender", "a love bite in a visible spot", "a sexy Halloween costume",
+      "seven minutes in heaven", "a blackout night", "an open relationship", "a fake ID", "a booty-shaking dance battle",
+      "your browser history", "a hot yoga instructor", "kissing a stranger", "a tattoo you regret", "an awkward condom purchase",
+      "a romantic bubble bath", "a body massage with oil", "a speed-dating night", "a ride home with your ex", "never have I ever",
+      "wine-drunk karaoke", "a slow dance with a stranger", "a racy text sent to the wrong person", "a blind date", "a striptease",
+      "matching tattoos with a fling", "a bachelor party in Miami", "a club bathroom line", "a dramatic breakup", "a hotel room with a mirrored ceiling",
+      "a sultry voicemail", "a late-night drive-thru run", "a friends-with-benefits deal", "a jealous ex at the party", "an after-party at someone's apartment"
+    ],
+    situations: [
+      "You're on a first date that's going really well.", "It's 2am and the bar just closed.", "You're at your ex's wedding.",
+      "You're on a bachelor or bachelorette weekend in Vegas.", "Your parents are in the next room.", "You're three drinks in.",
+      "You're on a honeymoon.", "You just got dumped.", "You're trying to seduce your celebrity crush.",
+      "You're the last single friend in the group.", "You're on a couples' retreat that's falling apart.", "Your phone is about to be read out loud.",
+      "You're at a party where you don't know anyone.", "You're trying to make your ex jealous.", "It's Valentine's Day and you're alone.",
+      "You're on a reality dating show.", "You've been stuck at home alone for a month.", "You're at an office holiday party.",
+      "You're on a spring break trip.", "You're on a blind date with someone way out of your league.", "You've just woken up somewhere you don't recognize.",
+      "You're writing your dating profile.", "You're on a nude beach for the first time.", "Your crush just walked in."
+    ]
+  }
+};
+var DEFAULTS = {mode:"classic", source:"players", situations:true};
+function settings(){ var o = {}, k, ss = (S.state && S.state.settings) || {}; for (k in DEFAULTS) o[k] = (k in ss) ? ss[k] : DEFAULTS[k]; return o; }
+function pack(){ return PACKS[settings().mode] || PACKS.classic; }
 
 var store = {
   get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
@@ -233,17 +326,59 @@ function totals(){
   return {tot:tot, last:last};
 }
 
+/* ---------- lock-in notices ---------- */
+function toast(msg, mine){
+  var box = document.getElementById("toasts"); if (!box) return;
+  var t = document.createElement("div"); t.className = "toast" + (mine ? " me" : ""); t.textContent = msg;
+  box.appendChild(t);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 3500);
+  if (!mine) { try { navigator.vibrate && navigator.vibrate(25); } catch(e){} }
+}
+function waitingOnMe(doneFn, ids){
+  var left = ids.filter(function(p){ return !doneFn(p); });
+  return left.length === 1 && left[0] === myPid;
+}
+function noticePlayers(prev, next, first){
+  if (first || !S.state) return;
+  var ph = S.state.phase, order = S.state.order || [];
+  Object.keys(next).forEach(function(pid){
+    if (pid === myPid) return;
+    var a = prev[pid] || {}, b = next[pid];
+    if (ph === "writing" && !a.items && b.items) toast(nameOf(pid) + " locked in their five");
+    if (ph === "ranking" && !a.ranking && b.ranking) toast(nameOf(pid) + " locked in their ranking");
+    if (ph === "lobby" && !prev[pid]) toast(nameOf(pid) + " joined");
+  });
+  if (ph === "writing" && inGame() && waitingOnMe(function(p){ return !!(next[p] && next[p].items); }, order) && Object.keys(next).some(function(p){ return p !== myPid && next[p].items && !(prev[p]||{}).items; })) toast("Everyone's waiting on you", true);
+  if (ph === "ranking" && inGame() && waitingOnMe(function(p){ return !!(next[p] && next[p].ranking); }, order) && Object.keys(next).some(function(p){ return p !== myPid && next[p].ranking && !(prev[p]||{}).ranking; })) toast("Everyone's waiting on you", true);
+}
+function noticeGuesses(prev, next, first){
+  if (first || !S.state || S.state.phase !== "guessing") return;
+  var target = S.state.order[S.state.round], fresh = false;
+  Object.keys(next).forEach(function(k){
+    var g = next[k];
+    if (prev[k] || g.target !== target || g.guesser === myPid) return;
+    fresh = true;
+    toast(nameOf(g.guesser) + " locked in their guess");
+  });
+  var guessers = S.state.order.filter(function(p){ return p !== target; });
+  if (fresh && waitingOnMe(function(p){ return !!next[gkey(target,p)]; }, guessers)) toast("Everyone's waiting on you", true);
+}
+
 /* ---------- data ---------- */
 function subscribeGame(gid){
   S.unsubs.forEach(function(u){ try{u();}catch(e){} });
   S.unsubs = []; S.players = {}; S.guesses = {}; S.orders = {}; S.draftItems = null; S.spectate = false; S.confirm = null;
   S.gid = gid;
   if (!gid || !S.db) return;
+  var firstP = true, firstG = true;
   S.unsubs.push(S.db.collection(base(gid)+"/players").onSnapshot(function(snap){
-    var m = {}; snap.docs.forEach(function(d){ m[d.id] = d.data(); }); S.players = m; render();
+    var m = {}; snap.docs.forEach(function(d){ m[d.id] = d.data(); });
+    var prev = S.players; S.players = m; noticePlayers(prev, m, firstP); firstP = false; render();
   }, onSubErr));
   S.unsubs.push(S.db.collection(base(gid)+"/guesses").onSnapshot(function(snap){
-    var m = {}; snap.docs.forEach(function(d){ m[d.id] = d.data(); }); S.guesses = m; render();
+    var m = {}; snap.docs.forEach(function(d){ m[d.id] = d.data(); });
+    var prev = S.guesses; S.guesses = m; noticeGuesses(prev, m, firstG); firstG = false; render();
   }, onSubErr));
 }
 function onSubErr(e){ S.notice = "Lost the live connection to the game. Reopen the page to reconnect."; render(); }
@@ -270,7 +405,7 @@ function createGame(name){
       if (snap.exists && (now - (snap.data().createdAt||0)) < 12*3600*1000) { code = newCode(); }
       return pdoc(myPid, gid, code).set({name:name, joinedAt:now});
     }).then(function(){
-      return stdoc(code).set({gameId:gid, phase:"lobby", hostId:myPid, round:0, order:[], deals:{}, items:{}, createdAt:now});
+      return stdoc(code).set({gameId:gid, phase:"lobby", hostId:myPid, round:0, order:[], deals:{}, items:{}, situations:{}, settings:DEFAULTS, createdAt:now});
     }).then(function(){ openGame(code); });
   });
 }
@@ -278,7 +413,7 @@ function resetGame(name){
   return act(function(){
     var gid = "g" + rid(), now = Date.now(), old = S.gid, oldP = Object.keys(S.players), oldG = Object.keys(S.guesses);
     return pdoc(myPid, gid).set({name:name, joinedAt:now}).then(function(){
-      return stdoc().set({gameId:gid, phase:"lobby", hostId:myPid, round:0, order:[], deals:{}, items:{}, createdAt:now});
+      return stdoc().set({gameId:gid, phase:"lobby", hostId:myPid, round:0, order:[], deals:{}, items:{}, situations:{}, settings:settings(), createdAt:now});
     }).then(function(){ cleanup(old, oldP, oldG); });
   });
 }
@@ -289,7 +424,7 @@ function playAgain(){
     var chain = Promise.resolve();
     crew.forEach(function(pid,i){ chain = chain.then(function(){ return pdoc(pid, gid).set({name:nameOf(pid), joinedAt:now+i}); }); });
     return chain.then(function(){
-      return stdoc().set({gameId:gid, phase:"lobby", hostId:myPid, round:0, order:[], deals:{}, items:{}, createdAt:now});
+      return stdoc().set({gameId:gid, phase:"lobby", hostId:myPid, round:0, order:[], deals:{}, items:{}, situations:{}, settings:settings(), createdAt:now});
     }).then(function(){ cleanup(old, oldP, oldG); });
   });
 }
@@ -307,14 +442,36 @@ function claim(pid){
 }
 
 /* ---------- host transitions ---------- */
+function pickSituations(order){
+  if (!settings().situations) return {};
+  var pool = shuffle(pack().situations.slice()), out = {};
+  order.forEach(function(pid,i){ out[pid] = pool[i % pool.length]; });
+  return out;
+}
+function randomDeal(order){
+  var pool = shuffle(pack().things.slice()), items = {}, deals = {};
+  order.forEach(function(pid,k){
+    deals[pid] = [];
+    for (var i=0;i<N;i++){ var id = "x" + k + "_" + i; items[id] = {t: pool[(k*N+i) % pool.length], a: null}; deals[pid].push(id); }
+  });
+  return {items:items, deals:deals};
+}
 function hStart(){
-  var ids = lobbyIds().slice(0, MAX);
-  return act(function(){ return stdoc().update({phase:"writing", order:shuffle(ids), round:0}); });
+  var ids = shuffle(lobbyIds().slice(0, MAX));
+  if (settings().source === "random") {
+    var d = randomDeal(ids);
+    return act(function(){ return stdoc().update({phase:"ranking", order:ids, round:0, items:d.items, deals:d.deals, situations:pickSituations(ids)}); });
+  }
+  return act(function(){ return stdoc().update({phase:"writing", order:ids, round:0}); });
 }
 function hDeal(){
   var order = S.state.order.filter(function(p){ return (S.players[p]||{}).items && S.players[p].items.length === N; });
   var d = dealThings(order, S.players);
-  return act(function(){ return stdoc().update({phase:"ranking", order:order, items:d.items, deals:d.deals}); });
+  return act(function(){ return stdoc().update({phase:"ranking", order:order, items:d.items, deals:d.deals, situations:pickSituations(order)}); });
+}
+function setSetting(k, v){
+  var o = settings(); o[k] = v;
+  return act(function(){ return stdoc().update({settings:o}); });
 }
 function hGuess(){
   var order = S.state.order.filter(function(p){ return (S.players[p]||{}).ranking && S.players[p].ranking.length === N; });
@@ -457,15 +614,38 @@ function viewLobby(){
       h("h2", null, "Waiting for everyone to join"),
       h("p", null, isHost() ? "Share this page with your friends. Start when everyone's name shows up below." : "You're in. The host starts the game once everyone has joined."),
       roster(ids)),
+    settingsCard(),
     shareCard(),
     howTo()
   ];
 }
 
+function seg(id, label, hint, options, value, onPick){
+  var host = isHost();
+  return h("div", {class:"setting"},
+    h("span", {class:"eyebrow", id:id+"-l"}, label),
+    h("div", {class:"seg", role:"group", "aria-labelledby":id+"-l"}, options.map(function(o){
+      return h("button", {type:"button", id:id+"-"+o[0], "aria-pressed": String(value === o[0]), disabled: !host || S.busy, onclick: function(){ if (value !== o[0]) onPick(o[0]); }}, o[1]);
+    })),
+    hint ? h("span", {class:"hint"}, hint) : null);
+}
+function settingsCard(){
+  var st = settings();
+  return h("div", {class:"card"},
+    h("h3", null, isHost() ? "Game settings" : "Game settings (the host picks these)"),
+    seg("mode", "Mood", st.mode === "afterdark" ? "Adults only: drinking, dating and dirty-minded things. 18+." : "Family-friendly things and situations.",
+      [["classic","Classic"],["afterdark","After Dark 18+"]], st.mode, function(v){ setSetting("mode", v); }),
+    seg("src", "Things", st.source === "random" ? "Everyone gets 5 random things from the " + (st.mode === "afterdark" ? "After Dark" : "Classic") + " deck. No writing step." : "Everyone writes 5 things, then they get shuffled out.",
+      [["players","Players write them"],["random","Random"]], st.source, function(v){ setSetting("source", v); }),
+    seg("sit", "Situations", st.situations ? "Each player ranks their things while imagining a situation, like \"You're stranded on a desert island.\" Guessers see it too." : "Players just rank what they like most.",
+      [["on","On"],["off","Off"]], st.situations ? "on" : "off", function(v){ setSetting("situations", v === "on"); }));
+}
+
 function howTo(){
+  var rnd = settings().source === "random";
   var steps = [
-    ["Write", "Everyone writes 5 things: foods, activities, moments, anything."],
-    ["Shuffle", "The things are dealt out so nobody gets their own."],
+    rnd ? ["Deal", "Everyone gets 5 random things from the deck."] : ["Write", "Everyone writes 5 things: foods, activities, moments, anything."],
+    rnd ? ["Situation", "Each player may get a situation to imagine while ranking."] : ["Shuffle", "The things are dealt out so nobody gets their own."],
     ["Rank", "Rank the 5 you got from like most to like least."],
     ["Guess", "One player per round. Everyone else guesses their order. 1 point per spot you get right."]
   ];
@@ -487,7 +667,8 @@ function viewWriting(){
         e.preventDefault();
         var items = S.draftItems.map(function(s){ return s.trim().slice(0,60); });
         if (items.some(function(s){ return !s; })) { S.notice = "Fill in all five things."; render(); return; }
-        act(function(){ return pdoc(myPid).update({items:items}); });
+        var wasIn = !!me.items;
+        act(function(){ return pdoc(myPid).update({items:items}).then(function(){ toast(wasIn ? "Updated your five" : "Locked in!", true); }); });
       }},
       h("p", {class:"eyebrow"}, "Step 1 · Write"),
       h("h2", null, "Write your five things"),
@@ -495,7 +676,7 @@ function viewWriting(){
       S.draftItems.map(function(v,i){
         return h("div", {class:"itemrow"},
           h("span", {class:"num", "aria-hidden":"true"}, String(i+1)),
-          h("input", {type:"text", id:"it"+i, "aria-label":"Thing " + (i+1), maxlength:"60", placeholder:EXAMPLES[i], value:v, oninput:function(e){ S.draftItems[i] = e.target.value; }}));
+          h("input", {type:"text", id:"it"+i, "aria-label":"Thing " + (i+1), maxlength:"60", placeholder:pack().examples[i], value:v, oninput:function(e){ S.draftItems[i] = e.target.value; }}));
       }),
       saved ? h("span", {class:"status ok"}, "✓ Locked in. You can still change them until the host deals.") : null,
       h("button", {class:"btn primary block", type:"submit", disabled:S.busy}, me.items ? "Update my five" : "Lock in my five")));
@@ -517,16 +698,26 @@ function viewRanking(){
     out.push(h("div", {class:"card"},
       h("p", {class:"eyebrow"}, "Step 2 · Rank"),
       h("h2", null, "Rank the things you got"),
-      h("p", {class:"muted"}, "Tap them in order, starting with the one you like most. Everyone will try to guess this order, so be honest."),
+      situationBox(myPid, true),
+      h("p", {class:"muted"}, (st.situations && st.situations[myPid]) ? "Imagine you're in this situation. Tap your things in order, starting with what you'd want most right then." : "Tap them in order, starting with the one you like most. Everyone will try to guess this order, so be honest."),
       pk,
       saved ? h("span", {class:"status ok"}, "✓ Locked in") : null,
       h("button", {class:"btn primary block", type:"button", disabled:S.busy || cur.length !== N || saved, onclick:function(){
         var order = S.orders[key].slice();
-        act(function(){ return pdoc(myPid).update({ranking:order}); });
+        var wasIn = !!me.ranking;
+        act(function(){ return pdoc(myPid).update({ranking:order}).then(function(){ toast(wasIn ? "Order updated" : "Locked in!", true); }); });
       }}, me.ranking ? "Save new order" : "Lock in my order")));
   }
   out.push(h("div", {class:"card sunk"}, h("p", {class:"eyebrow"}, "Who's finished"), roster(st.order, done)));
   return out;
+}
+
+function situationBox(pid, mine){
+  var s = S.state && S.state.situations && S.state.situations[pid];
+  if (!s) return null;
+  return h("div", {class:"situation"},
+    h("p", {class:"eyebrow"}, mine ? "Your situation" : nameOf(pid) + "'s situation"),
+    h("p", null, s));
 }
 
 function roundBar(){
@@ -544,6 +735,7 @@ function viewGuessing(){
   if (target === myPid) {
     out.push(h("div", {class:"card"}, head,
       h("h2", null, "Everyone is guessing your order"),
+      situationBox(myPid, true),
       h("p", {class:"muted"}, "Keep a straight face. Here's how you ranked them:"),
       h("ol", {class:"plain"}, (tp.ranking||[]).map(function(id,i){ return h("li", null, h("span",{class:"rank r"+(i+1)}, String(i+1)), h("span",{class:"stext"}, txt(id))); }))));
   } else if (inGame()) {
@@ -552,12 +744,14 @@ function viewGuessing(){
     var cur = S.orders[key], saved = mine && sameArr(mine.order, cur);
     out.push(h("div", {class:"card"}, head,
       h("h2", null, "How did " + nameOf(target) + " rank these?"),
-      h("p", {class:"muted"}, "Tap them in the order you think " + nameOf(target) + " likes them, most to least."),
+      situationBox(target, false),
+      h("p", {class:"muted"}, "Tap them in the order you think " + nameOf(target) + " ranked them, most to least."),
       pk,
       saved ? h("span", {class:"status ok"}, "✓ Guess locked in") : null,
       h("button", {class:"btn primary block", type:"button", disabled:S.busy || cur.length !== N || saved, onclick:function(){
         var order = S.orders[key].slice();
-        act(function(){ return S.db.doc(base(S.gid)+"/guesses/"+gkey(target,myPid)).set({target:target, guesser:myPid, round:st.round, order:order}); });
+        var wasIn = !!mine;
+        act(function(){ return S.db.doc(base(S.gid)+"/guesses/"+gkey(target,myPid)).set({target:target, guesser:myPid, round:st.round, order:order}).then(function(){ toast(wasIn ? "Guess updated" : "Guess locked in!", true); }); });
       }}, mine ? "Change my guess" : "Lock in my guess")));
   } else {
     out.push(h("div", {class:"card"}, head, h("h2", null, "Everyone is guessing " + nameOf(target) + "'s order")));
@@ -577,6 +771,7 @@ function viewReveal(){
     h("div", {class:"card"},
       h("p", {class:"eyebrow"}, "Round " + (st.round+1) + " of " + st.order.length + " · Reveal"), roundBar(),
       h("h2", null, nameOf(target) + "'s real order"),
+      situationBox(target, false),
       h("ol", {class:"slots"}, truth.map(function(id,i){
         return h("li", {class:"slot r"+(i+1)}, h("span",{class:"rank"}, String(i+1)), h("span",{class:"stext"}, i===0 ? h("span",{class:"cap"},"likes most") : i===N-1 ? h("span",{class:"cap"},"likes least") : null, txt(id)));
       }))),
@@ -683,7 +878,7 @@ function view(){
   out.push(h("header", {class:"top"},
     h("div", {class:"brand"},
       h("span", {class:"dice", "aria-hidden":"true"}, h("i"), h("i"), h("i"), h("i"), h("i")),
-      h("div", null, h("h1", null, "Five Things"), S.state ? h("p", {class:"muted small"}, PHASE[S.state.phase] || "") : null)),
+      h("div", null, h("h1", null, "Five Things"), S.state ? h("p", {class:"muted small"}, PHASE[S.state.phase] || "", settings().mode === "afterdark" ? h("span", {class:"pill18"}, "After Dark") : null) : null)),
     me ? h("span", {class:"mepill"}, me.name) : null));
 
   if (S.notice) out.push(h("div", {class:"notice", role:"status"}, S.notice));
@@ -728,6 +923,8 @@ function view(){
 
 var app = document.getElementById("app");
 function render(){
+  var ad = S.state && S.code && settings().mode === "afterdark";
+  if (ad) document.documentElement.setAttribute("data-mode","afterdark"); else document.documentElement.removeAttribute("data-mode");
   var a = document.activeElement, fid = a && a.id, s1 = null, s2 = null;
   if (fid && a.tagName === "INPUT") { try { s1 = a.selectionStart; s2 = a.selectionEnd; } catch(e){} }
   var y = window.scrollY;
