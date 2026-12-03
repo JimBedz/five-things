@@ -72,3 +72,22 @@ Setup: `npm i -D playwright && npx playwright install chromium`, then `node test
 - Old games are never pruned beyond the cleanup done on play-again. A scheduled cleanup or TTL policy on `createdAt` would help.
 - With 3 players, hands mostly come from the same one or two authors. That can't be avoided.
 - There's an earlier Claude-artifact version of the game, built on Claude's own sync, but it's frozen. This repo is the live one.
+
+## App guest client and privacy page (added 2026-12-03)
+The Five Things **app** (React Native, in the private `gymbiote-workspace`
+repo, `apps/five-things`) lets guests without the app join from a browser.
+That browser client is published here:
+- `play/` is the app's web export, built with
+  `pnpm --filter five-things export:pages` (base path `/five-things/play`)
+  and copied over as-is. Live at https://jimbedz.github.io/five-things/play
+  once this branch is merged to `main`. Do not edit it by hand; rebuild.
+- `.nojekyll` stops GitHub Pages from running Jekyll, which silently drops
+  folders starting with `_` (the export keeps its code in `play/_expo/`).
+- `privacy.html` is the privacy policy the App Store and Google Play
+  listings link to. Replace `CONTACT_EMAIL_TODO` before submitting.
+- The app uses its own namespace in the same Firebase project
+  (`fivethings/v2/...`); the web game above (`index.html`,
+  `fivethings/{CODE}`) is untouched. The app's Firestore rules file
+  (`apps/five-things/firestore.rules` in the workspace) covers both and
+  keeps this game's access exactly as before.
+- How to reverse: delete `play/`, `.nojekyll` and `privacy.html`.
